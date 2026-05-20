@@ -47,12 +47,31 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Highlight current page navigation
     const currentPath = window.location.pathname;
-    const pageName = currentPath.substring(currentPath.lastIndexOf('/') + 1);
     const navLinks = document.querySelectorAll('.nav-link');
     
     navLinks.forEach(link => {
         const linkHref = link.getAttribute('href');
-        if (pageName === linkHref || (pageName === '' && linkHref === 'index.html')) {
+        if (!linkHref) return;
+        
+        // Strip hash and parameters to get target file/slug
+        const cleanHref = linkHref.split('#')[0].split('?')[0].replace(/^\//, '').replace(/\.html$/, '');
+        const cleanPath = currentPath.split('#')[0].split('?')[0].replace(/^\//, '').replace(/\.html$/, '');
+        
+        // Resolve home equivalents
+        const isHomeHref = cleanHref === '' || cleanHref === 'index';
+        const isHomePath = cleanPath === '' || cleanPath === 'index';
+        
+        let isActive = false;
+        
+        if (isHomeHref && isHomePath) {
+            // Only highlight home links if they are the exact home route (not anchor links)
+            isActive = !linkHref.includes('#');
+        } else {
+            // For other subpages, match the slug exactly
+            isActive = (cleanHref === cleanPath && cleanHref !== '');
+        }
+        
+        if (isActive) {
             link.classList.add('nav-link-active');
         } else {
             link.classList.remove('nav-link-active');
@@ -294,7 +313,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (emailInput && emailInput.value) {
                 // Store email locally and redirect to contact page to autofill
                 localStorage.setItem('lead_email', emailInput.value);
-                window.location.href = 'contact.html';
+                window.location.href = '/contact';
             }
         });
     }
@@ -356,7 +375,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 We have captured your strategy intake request. An STR operations partner will review your listing channels and email you a customized growth audit within 24 hours.
                             </p>
                             <div style="margin-top: 30px;">
-                                <a href="index.html" class="btn btn-secondary">
+                                <a href="/" class="btn btn-secondary">
                                     <span>Return to Homepage</span>
                                 </a>
                             </div>
